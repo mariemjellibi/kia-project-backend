@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    container_name: kia_postgres
+    environment:
+      POSTGRES_DB: kia_db
+      POSTGRES_USER: kia_user
+      POSTGRES_PASSWORD: kia_password
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    container_name: kia_redis
+    ports:
+      - "6379:6379"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0
+    container_name: kia_keycloak
+    environment:
+      KC_DB: dev-file
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      # Pre-create realm, client and user automatically
+      KC_HOSTNAME: localhost
+    ports:
+      - "8080:8080"
+    command: 
+      - "start-dev"
+      - "--import-realm"
+    volumes:
+      - ./keycloak-import:/opt/keycloak/data/impor
