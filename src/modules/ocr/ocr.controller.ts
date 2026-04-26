@@ -78,7 +78,7 @@ const webhookUrl = 'https://mimi1.app.n8n.cloud/webhook/58967bc3-052a-4227-b58a-
   }
 
   // === 3. OCR.space free tier ===
-  @Post('free-scan')
+  /*@Post('free-scan')
   @Public()
   @UseInterceptors(FileInterceptor('image'))
   async freeScan(@UploadedFile() file: Express.Multer.File) {
@@ -86,5 +86,5 @@ const webhookUrl = 'https://mimi1.app.n8n.cloud/webhook/58967bc3-052a-4227-b58a-
     const result = await this.ocrSpaceService.extractFromImage(file.buffer);
     const parsed = this.ocrService.parseCarteGrise(result.rawText);
     return { success: true, data: parsed, rawText: result.rawText };
-  }
+  }*/
 }
