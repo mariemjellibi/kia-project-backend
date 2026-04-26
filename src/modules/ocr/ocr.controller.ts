@@ -7,9 +7,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Public } from 'nest-keycloak-connect';
-import { OcrService } from './ocr.service';
-import { GeminiOcrService } from './gemini-ocr.service';
-import { OcrSpaceService } from './ocr-space.service';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
@@ -18,23 +15,8 @@ import FormData from 'form-data';
 
 @Controller('ocr')
 export class OcrController {
-  constructor(
-    private readonly ocrService: OcrService,
-    private readonly geminiOcrService: GeminiOcrService,
-    private readonly ocrSpaceService: OcrSpaceService,
-  ) {}
+  // No constructor dependencies – we only call the external webhook
 
-  // === 1. LOCAL OCR (Python script) ===
-  @Post('scan')
-  @Public()
-  @UseInterceptors(FileInterceptor('image'))
-  scan(@UploadedFile() file: Express.Multer.File) {
-    if (!file) throw new BadRequestException('No image file provided');
-    const info = this.ocrService.extractVehicleInfo(file.buffer);
-    return { success: true, data: info };
-  }
-
-  // === 2. n8n + OpenAI webhook ===
   @Post('ai-scan')
   @Public()
   @UseInterceptors(FileInterceptor('image'))
@@ -48,7 +30,8 @@ export class OcrController {
       const formData = new FormData();
       formData.append('image', fs.createReadStream(tmpPath));
 
-const webhookUrl = 'https://mimi1.app.n8n.cloud/webhook/58967bc3-052a-4227-b58a-f347468bc1e6';      const response = await axios.post(webhookUrl, formData, {
+      const webhookUrl = 'https://mimi1.app.n8n.cloud/webhook/58967bc3-052a-4227-b58a-f347468bc1e6';
+      const response = await axios.post(webhookUrl, formData, {
         headers: { ...formData.getHeaders() },
         timeout: 30000,
       });
@@ -76,15 +59,4 @@ const webhookUrl = 'https://mimi1.app.n8n.cloud/webhook/58967bc3-052a-4227-b58a-
       if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
     }
   }
-
-  // === 3. OCR.space free tier ===
-  /*@Post('free-scan')
-  @Public()
-  @UseInterceptors(FileInterceptor('image'))
-  async freeScan(@UploadedFile() file: Express.Multer.File) {
-    if (!file) throw new BadRequestException('No image file provided');
-    const result = await this.ocrSpaceService.extractFromImage(file.buffer);
-    const parsed = this.ocrService.parseCarteGrise(result.rawText);
-    return { success: true, data: parsed, rawText: result.rawText };
-  }*/
 }
